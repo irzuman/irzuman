@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luvpdfimg - Convert PDFs and Images with Love</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #22c55e; /* Green */
+            --secondary: #86efac; /* Light green */
+            --accent: #15803d; /* Dark green */
+            --light: #f0fdf4; /* Very light green */
+            --dark: #14532d; /* Very dark green */
+            --tool-red: #dc2626; /* Red for tool elements */
+            --tool-white: #ffffff; /* White for tool elements */
+            --tool-black: #000000; /* Black for tool elements */
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+            color: var(--dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Startup Animation */
+        #startup-animation {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 9999;
+            transition: opacity 0.5s ease-out;
+        }
+        
+        .animation-content {
+            text-align: center;
+        }
+        
+        .heart-loader {
+            width: 80px;
+            height: 80px;
+            background-color: white;
+            position: relative;
+            transform: rotate(45deg);
+            margin: 0 auto 30px;
+            animation: pulse 1.2s infinite;
+        }
+        
+        .heart-loader:before,
+        .heart-loader:after {
+            content: "";
+            width: 80px;
+            height: 80px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+        }
+        
+        .heart-loader:before {
+            top: -40px;
+            left: 0;
+        }
+        
+        .heart-loader:after {
+            top: 0;
+            left: -40px;
+        }
+        
+        @keyframes pulse {
+            0% { transform: rotate(45deg) scale(0.8); }
+            5% { transform: rotate(45deg) scale(0.9); }
+            10% { transform: rotate(45deg) scale(0.8); }
+            15% { transform: rotate(45deg) scale(1); }
+            50% { transform: rotate(45deg) scale(0.8); }
+            100% { transform: rotate(45deg) scale(0.8); }
+        }
+        
+        .animation-text {
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .animation-subtext {
+            color: white;
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        /* Header Styles */
+        header {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 20px 5%;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            color: var(--primary);
+            font-size: 2rem;
+        }
+        
+        .logo h1 {
+            font-size: 2rem;
+            color: var(--dark);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+        
+        nav a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 600;
+            transition: color 0.3s;
+            position: relative;
+        }
+        
+        nav a:hover {
+            color: var(--primary);
+        }
+        
+        nav a:after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -5px;
+            left: 0;
+            background-color: var(--primary);
+            transition: width 0.3s;
+        }
+        
+        nav a:hover:after {
+            width: 100%;
+        }
+        
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 80px 5%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><path d="M50,30 A20,20 0 1,1 50,70 A20,20 0 1,1 50,30 Z" fill="none" stroke="%2322c55e" stroke-width="2" opacity="0.2"/></svg>');
+        }
+        
+        .hero h2 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 40px;
+            color: var(--dark);
+            opacity: 0.9;
+        }
+        
+        /* Tools Section */
+        .tools-section {
+            padding: 60px 5%;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+            font-size: 2.2rem;
+            color: var(--dark);
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 4px;
+            background: var(--primary);
+            bottom: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+        
+        .tools-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .tool-card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s, box-shadow 0.3s;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid var(--tool-red);
+        }
+        
+        .tool-card:before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--tool-red), var(--tool-black));
+            top: 0;
+            left: 0;
+            clip-path: circle(0% at 0% 0%);
+            transition: clip-path 0.5s ease;
+            z-index: 0;
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+        
+        .tool-card:hover:before {
+            clip-path: circle(150% at 0% 0%);
+        }
+        
+        .tool-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--tool-white);
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+            border: 2px solid var(--tool-red);
+        }
+        
+        .tool-icon i {
+            font-size: 2rem;
+            color: var(--tool-red);
+        }
+        
+        .tool-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tool-card p {
+            color: #666;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tool-btn {
+            background: var(--tool-red);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s, transform 0.3s;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .tool-btn:hover {
+            background: var(--tool-black);
+            transform: scale(1.05);
+        }
+        
+        /* Tool Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+            position: relative;
+            border: 2px solid var(--tool-red);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+        
+        .modal-icon {
+            font-size: 3rem;
+            color: var(--tool-red);
+            margin-bottom: 20px;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--secondary);
+            padding: 40px;
+            border-radius: 15px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: var(--light);
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+        
+        .process-btn {
+            background: var(--tool-red);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            transition: background 0.3s, transform 0.3s;
+        }
+        
+        .process-btn:hover {
+            background: var(--tool-black);
+            transform: scale(1.05);
+        }
+        
+        /* Contact Section */
+        .contact-section {
+            padding: 80px 5%;
+            background: rgba(255, 255, 255, 0.9);
+            text-align: center;
+        }
+        
+        .contact-info {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--light);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .contact-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 30px;
+            color: var(--dark);
+        }
+        
+        .contact-detail {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: white;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .contact-detail i {
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+        
+        .contact-detail span {
+            font-size: 1.1rem;
+            color: var(--dark);
+        }
+        
+        /* Footer */
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 30px 5%;
+        }
+        
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .footer-logo {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: white;
+        }
+        
+        .copyright {
+            opacity: 0.8;
+            margin-top: 20px;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                padding: 15px 5%;
+            }
+            
+            .logo {
+                margin-bottom: 15px;
+            }
+            
+            nav ul {
+                gap: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .hero h2 {
+                font-size: 2.2rem;
+            }
+            
+            .hero p {
+                font-size: 1rem;
+            }
+            
+            .tools-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .contact-detail {
+                flex-direction: column;
+                text-align: center;
+                border-radius: 20px;
+            }
+            
+            .modal-content {
+                padding: 20px;
+            }
+            
+            .upload-area {
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .logo h1 {
+                font-size: 1.8rem;
+            }
+            
+            .hero h2 {
+                font-size: 1.8rem;
+            }
+            
+            .animation-text {
+                font-size: 2rem;
+            }
+            
+            .contact-info {
+                padding: 20px;
+            }
+            
+            .contact-detail span {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Startup Animation -->
+    <div id="startup-animation">
+        <div class="animation-content">
+            <div class="heart-loader"></div>
+            <div class="animation-text">Luvpdfimg</div>
+            <div class="animation-subtext">Converting your files with love...</div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">
+            <i class="fas fa-heart"></i>
+            <h1>Luvpdfimg</h1>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#home">Home</a></li>
+                <li><a href="#tools">All Tools</a></li>
+                <li><a href="#contact">Contact Us</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <h2>Edit PDFs & Images with Love</h2>
+        <p>All the tools you need to work with PDFs and images, available in one place. Free and easy to use with a beautiful heart-themed design.</p>
+    </section>
+
+    <!-- Tools Section -->
+    <section class="tools-section" id="tools">
+        <h2 class="section-title">Our Tools</h2>
+        <div class="tools-container">
+            <!-- PDF Tools -->
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-file-pdf"></i>
+                </div>
+                <h3>Merge PDF</h3>
+                <p>Combine multiple PDFs into one document</p>
+                <button class="tool-btn" data-tool="merge-pdf">Use Tool</button>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-cut"></i>
+                </div>
+                <h3>Split PDF</h3>
+                <p>Separate one PDF into multiple files</p>
+                <button class="tool-btn" data-tool="split-pdf">Use Tool</button>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-lock"></i>
+                </div>
+                <h3>Protect PDF</h3>
+                <p>Add password to your PDF files</p>
+                <button class="tool-btn" data-tool="protect-pdf">Use Tool</button>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-unlock"></i>
+                </div>
+                <h3>Unlock PDF</h3>
+                <p>Remove password from PDF files</p>
+                <button class="tool-btn" data-tool="unlock-pdf">Use Tool</button>
+            </div>
+            
+            <!-- Image Tools -->
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                </div>
+                <h3>Compress Image</h3>
+                <p>Reduce image file size without losing quality</p>
+                <button class="tool-btn" data-tool="compress-image">Use Tool</button>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-exchange-alt"></i>
+                </div>
+                <h3>Convert Image</h3>
+                <p>Convert between JPG, PNG, WEBP and more</p>
+                <button class="tool-btn" data-tool="convert-image">Use Tool</button>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-crop"></i>
+                </div>
+                <h3>Crop Image</h3>
+                <p>Crop your images to the perfect size</p>
+                <button class="tool-btn" data-tool="crop-image">Use Tool</button>
+            </div>
+            
+            <div class="tool-card">
+                <div class="tool-icon">
+                    <i class="fas fa-magic"></i>
+                </div>
+                <h3>Edit Image</h3>
+                <p>Adjust brightness, contrast and more</p>
+                <button class="tool-btn" data-tool="edit-image">Use Tool</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tool Modal -->
+    <div class="modal" id="tool-modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="modal-icon">
+                <i id="modal-tool-icon" class="fas fa-file-pdf"></i>
+            </div>
+            <h2 id="modal-title">Tool Title</h2>
+            <p id="modal-description">Tool description will appear here.</p>
+            
+            <div class="upload-area" id="upload-area">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Click to upload or drag and drop</p>
+                <p>Max file size: 100MB</p>
+            </div>
+            
+            <button class="process-btn" id="process-btn">Process Now</button>
+        </div>
+    </div>
+
+    <!-- Contact Section -->
+    <section class="contact-section" id="contact">
+        <h2 class="section-title">Contact Us</h2>
+        <div class="contact-info">
+            <h3>We'd love to hear from you!</h3>
+            <div class="contact-detail">
+                <i class="fas fa-phone"></i>
+                <span>+971561581606</span>
+            </div>
+            <div class="contact-detail">
+                <i class="fas fa-envelope"></i>
+                <span>iqusmart08@gmail.com</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-heart"></i> Luvpdfimg
+            </div>
+            <p>Edit, convert and transform your PDFs and images with our easy-to-use tools</p>
+            <p class="copyright">© 2023 Luvpdfimg. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Tool data
+        const tools = {
+            'merge-pdf': {
+                title: 'Merge PDF',
+                description: 'Combine multiple PDF files into a single document',
+                icon: 'fa-file-pdf'
+            },
+            'split-pdf': {
+                title: 'Split PDF',
+                description: 'Separate one PDF file into multiple documents',
+                icon: 'fa-cut'
+            },
+            'protect-pdf': {
+                title: 'Protect PDF',
+                description: 'Add password protection to your PDF files',
+                icon: 'fa-lock'
+            },
+            'unlock-pdf': {
+                title: 'Unlock PDF',
+                description: 'Remove password protection from your PDF files',
+                icon: 'fa-unlock'
+            },
+            'compress-image': {
+                title: 'Compress Image',
+                description: 'Reduce image file size without losing quality',
+                icon: 'fa-compress-arrows-alt'
+            },
+            'convert-image': {
+                title: 'Convert Image',
+                description: 'Convert between JPG, PNG, WEBP and other formats',
+                icon: 'fa-exchange-alt'
+            },
+            'crop-image': {
+                title: 'Crop Image',
+                description: 'Crop your images to the perfect size',
+                icon: 'fa-crop'
+            },
+            'edit-image': {
+                title: 'Edit Image',
+                description: 'Adjust brightness, contrast and other properties',
+                icon: 'fa-magic'
+            }
+        };
+
+        // Startup animation
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(function() {
+                document.getElementById('startup-animation').style.opacity = '0';
+                setTimeout(function() {
+                    document.getElementById('startup-animation').style.display = 'none';
+                }, 500);
+            }, 3000);
+        });
+
+        // Tool modal functionality
+        const modal = document.getElementById('tool-modal');
+        const closeModal = document.querySelector('.close-modal');
+        const modalTitle = document.getElementById('modal-title');
+        const modalDescription = document.getElementById('modal-description');
+        const modalToolIcon = document.getElementById('modal-tool-icon');
+        const uploadArea = document.getElementById('upload-area');
+        const processBtn = document.getElementById('process-btn');
+
+        // Open modal when tool button is clicked
+        document.querySelectorAll('.tool-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const toolId = this.getAttribute('data-tool');
+                const tool = tools[toolId];
+                
+                if (tool) {
+                    modalTitle.textContent = tool.title;
+                    modalDescription.textContent = tool.description;
+                    modalToolIcon.className = 'fas ' + tool.icon;
+                    modal.style.display = 'flex';
+                }
+            });
+        });
+
+        // Close modal
+        closeModal.addEventListener('click', function() {
+            modal.style.display = 'none';
+        });
+
+        // Close modal when clicking outside
+        window.addEventListener('click', function(event) {
+            if (event.target === modal) {
+                modal.style.display = 'none';
+            }
+        });
+
+        // Upload area functionality
+        uploadArea.addEventListener('click', function() {
+            alert('In a real implementation, this would open a file selection dialog.');
+        });
+
+        // Process button functionality
+        processBtn.addEventListener('click', function() {
+            alert('In a real implementation, this would process your files.');
+        });
+    </script>
+</body>
+</html>
